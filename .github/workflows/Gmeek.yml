@@ -53,6 +53,8 @@ jobs:
           cd /opt/Gmeek/
           python Gmeek.py ${{ secrets.GITHUB_TOKEN }} ${{ github.repository }} --issue_number '${{ github.event.issue.number }}'
           cp -a /opt/Gmeek/docs ${{ github.workspace }} 
+          mkdir -p ${{ github.workspace }}/docs/assets
+          cp ${{ github.workspace }}/assets/blog-theme.css ${{ github.workspace }}/assets/blog-theme.js ${{ github.workspace }}/docs/assets/
           cp -a /opt/Gmeek/backup ${{ github.workspace }} 
           cp /opt/Gmeek/blogBase.json ${{ github.workspace }} 
           
