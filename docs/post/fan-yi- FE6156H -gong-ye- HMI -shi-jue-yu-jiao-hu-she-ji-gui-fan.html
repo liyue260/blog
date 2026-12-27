@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html data-color-mode="light" data-dark-theme="dark" data-light-theme="light" lang="zh-CN">
+<head>
+    <meta content="text/html; charset=utf-8" http-equiv="content-type" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link href='https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/Primer/21.0.7/primer.css' rel='stylesheet' />
+    <script src='https://blog.meekdai.com/Gmeek/plugins/GmeekBSZ.js'></script>
+    <link rel="icon" href="https://github.com/liyue260/blog/raw/main/img/favicon.svg"><script>
+        let theme = localStorage.getItem("meek_theme") || "light";
+        document.documentElement.setAttribute("data-color-mode", theme);
+    </script>
+<meta name="description" content="## 0. 文档定位与色值约定
+
+* **适用范围**：作为工业自动化 HMI 的可复用视觉与交互标准，不绑定单一设备的具体画面布局或业务流程。">
+<meta property="og:title" content="繁易 FE6156H 工业 HMI 视觉与交互设计规范">
+<meta property="og:description" content="## 0. 文档定位与色值约定
+
+* **适用范围**：作为工业自动化 HMI 的可复用视觉与交互标准，不绑定单一设备的具体画面布局或业务流程。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://liyue260.github.io/blog/post/fan-yi-%20FE6156H%20-gong-ye-%20HMI%20-shi-jue-yu-jiao-hu-she-ji-gui-fan.html">
+<meta property="og:image" content="https://github.com/liyue260/blog/raw/main/img/avatar.svg">
+<title>繁易 FE6156H 工业 HMI 视觉与交互设计规范</title>
+
+
+
+</head>
+<style>
+body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;padding: 45px;font-size: 16px;font-family: sans-serif;line-height: 1.25;}
+#header{display:flex;padding-bottom:8px;border-bottom: 1px solid var(--borderColor-muted, var(--color-border-muted));margin-bottom: 16px;}
+#footer {margin-top:64px; text-align: center;font-size: small;}
+
+</style>
+
+<style>
+.postTitle{margin: auto 0;font-size:40px;font-weight:bold;}
+.title-right{display:flex;margin:auto 0 0 auto;}
+.title-right .circle{padding: 14px 16px;margin-right:8px;}
+#postBody{border-bottom: 1px solid var(--color-border-default);padding-bottom:36px;}
+#postBody hr{height:2px;}
+#cmButton{height:48px;margin-top:48px;}
+#comments{margin-top:64px;}
+.g-emoji{font-size:24px;}
+@media (max-width: 600px) {
+    body {padding: 8px;}
+    .postTitle{font-size:24px;}
+}
+
+</style>
+
+
+
+
+<body>
+    <div id="header">
+<h1 class="postTitle">繁易 FE6156H 工业 HMI 视觉与交互设计规范</h1>
+<div class="title-right">
+    <a href="https://liyue260.github.io/blog" id="buttonHome" class="btn btn-invisible circle" title="首页">
+        <svg class="octicon" width="16" height="16">
+            <path id="pathHome" fill-rule="evenodd"></path>
+        </svg>
+    </a>
+    
+    <a href="https://github.com/liyue260/blog/issues/13" target="_blank" class="btn btn-invisible circle" title="Issue">
+        <svg class="octicon" width="16" height="16">
+            <path id="pathIssue" fill-rule="evenodd"></path>
+        </svg>
+    </a>
+    
+
+    <a class="btn btn-invisible circle" onclick="modeSwitch();" title="切换主题">
+        <svg class="octicon" width="16" height="16" >
+            <path id="themeSwitch" fill-rule="evenodd"></path>
+        </svg>
+    </a>
+
+</div>
+</div>
+    <div id="content">
+<div class="markdown-body" id="postBody"><h2>0. 文档定位与色值约定</h2>
+<ul>
+<li>
+<p><strong>适用范围</strong>：作为工业自动化 HMI 的可复用视觉与交互标准，不绑定单一设备的具体画面布局或业务流程。</p>
+</li>
+<li>
+<p><strong>分层原则</strong>：</p>
+<ul>
+<li>
+<p><strong>通用视觉层</strong>：颜色、字号、边框、圆角、状态语义、间距基准与 Design Token，跨项目/跨品牌保持一致。</p>
+</li>
+<li>
+<p><strong>平台与控制层</strong>：分辨率适配、素材导出、组态母版实现及 PLC 变量绑定，仅在此层做移植调整。</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>色值格式</strong>：统一使用 8 位 ARGB（<code class="notranslate">#FFRRGGBB</code>，如 <code class="notranslate">#FFF8FAFC</code>）；若组态软件仅支持 6 位 HEX，去掉前缀 <code class="notranslate">FF</code> 即可。</p>
+</li>
+<li>
+<p><strong>按钮状态约定（FStudio 3 适配）</strong>：按钮仅维护 <strong>双态（默认 / 激活）</strong>，<strong>移除按下态</strong>；<strong>禁用态由 FStudio 3 自带控件机制接管</strong>，配色字典中不再维护禁用色值。</p>
+</li>
+<li>
+<p><strong>禁止项</strong>：不依赖 Hover 悬停态；不依赖纯颜色区分状态；不滥用渐变、阴影、细边框或低对比度文字。</p>
+</li>
+</ul>
+<h2>1. 基准硬件参数与约束</h2>
+<ul>
+<li>
+<p><strong>品牌 / 型号</strong>：繁易 FLEXEM FE6156H</p>
+</li>
+<li>
+<p><strong>屏幕尺寸 / 比例</strong>：15.6 英寸 / 16:9 横屏</p>
+</li>
+<li>
+<p><strong>原生分辨率</strong>：1920×1080（Reference Canvas）</p>
+</li>
+<li>
+<p><strong>显示色彩 / 亮度</strong>：65K 色 / 250 cd/m²</p>
+</li>
+<li>
+<p><strong>触摸类型</strong>：4 线电阻式触摸屏</p>
+</li>
+<li>
+<p><strong>硬件约束</strong>：65K 色阶下避免微弱色差；250 cd/m² 下保证高对比度与可读性；电阻屏需足够触控面积与间距，禁止小字号硬塞。</p>
+</li>
+</ul>
+<h2>2. 整体视觉风格与色彩比例</h2>
+<ul>
+<li>
+<p><strong>主风格</strong>：现代克制型深色工业风（ISA-101 理念）。</p>
+</li>
+<li>
+<p><strong>色彩占比</strong>：约 80%～85% 为中性色（背景、容器、文字、分割线）；10%～15% 为主色/辅助色（当前导航、选中、常规确认）；≤5% 为高辨识状态色。</p>
+</li>
+</ul>
+<h2>3. 全局颜色系统规范（#FFRRGGBB）</h2>
+<h3>3.1 背景与容器</h3>
+<ul>
+<li>
+<p>全局画布背景：<code class="notranslate">#FF12171F</code>（最底层，降低整体发光负荷）</p>
+</li>
+<li>
+<p>顶部/底部公共栏背景：<code class="notranslate">#FF18202C</code>（承载导航、通信、时间、摘要提示）</p>
+</li>
+<li>
+<p>主内容区背景：<code class="notranslate">#FF151B24</code>（中央主工作区）</p>
+</li>
+<li>
+<p>功能模块/卡片背景：<code class="notranslate">#FF1E2736</code>（一级卡片、分组面板）</p>
+</li>
+<li>
+<p>次级面板/输入框/数据槽背景：<code class="notranslate">#FF10151D</code>（参数输入框、只读数值槽、列表底槽）</p>
+</li>
+<li>
+<p>弹窗背景：<code class="notranslate">#FF222D3F</code>（二次确认、报警处理模态弹窗）</p>
+</li>
+<li>
+<p>禁用区域背景：<code class="notranslate">#FF1A2029</code>（不可操作区域或锁定态容器填充，仅作容器参考，按钮禁用交由 FStudio 3 自带）</p>
+</li>
+</ul>
+<h3>3.2 文字颜色</h3>
+<ul>
+<li>
+<p>主标题 / 核心实时数值：<code class="notranslate">#FFF8FAFC</code></p>
+</li>
+<li>
+<p>模块标题 / 重要参数名：<code class="notranslate">#FFE2E8F0</code></p>
+</li>
+<li>
+<p>普通说明 / 表格内容 / 输入值：<code class="notranslate">#FFCBD5E1</code></p>
+</li>
+<li>
+<p>辅助说明 / 数值单位 / 时间戳：<code class="notranslate">#FF94A3B8</code></p>
+</li>
+<li>
+<p>禁用文字：<code class="notranslate">#FF64748B</code>（容器/锁定态参考）</p>
+</li>
+<li>
+<p>按钮反色 / 深色文字：<code class="notranslate">#FF0F172A</code>（用于亮色状态控件）</p>
+</li>
+</ul>
+<h3>3.3 边框、分割线与交互基础色</h3>
+<ul>
+<li>
+<p>常规控件边框：<code class="notranslate">#FF334155</code></p>
+</li>
+<li>
+<p>强调 / 聚焦 / 选中边框：<code class="notranslate">#FF38BDF8</code></p>
+</li>
+<li>
+<p>区域分割线 / 弱边框：<code class="notranslate">#FF263244</code></p>
+</li>
+<li>
+<p>表格选中行背景：<code class="notranslate">#FF1E3A5F</code>（配合边框 <code class="notranslate">#FF38BDF8</code>）</p>
+</li>
+<li>
+<p>主操作默认背景：<code class="notranslate">#FF2563EB</code></p>
+</li>
+<li>
+<p>次要按钮默认背景：<code class="notranslate">#FF273244</code></p>
+</li>
+</ul>
+<h3>3.4 工业状态颜色体系（65K 色安全高辨识映射）</h3>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>状态名称</th>
+<th>标准状态文字</th>
+<th>背景色 ARGB</th>
+<th>前景色/图标 ARGB</th>
+<th>边框色 ARGB</th>
+<th>适用语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正常 / 就绪</td>
+<td>正常就绪</td>
+<td><code class="notranslate">#FF132A22</code></td>
+<td><code class="notranslate">#FF22C55E</code></td>
+<td><code class="notranslate">#FF16A34A</code></td>
+<td>设备就绪、联锁满足、通信正常</td>
+</tr>
+<tr>
+<td>运行中 / 自动</td>
+<td>运行中</td>
+<td><code class="notranslate">#FF0F293A</code></td>
+<td><code class="notranslate">#FF38BDF8</code></td>
+<td><code class="notranslate">#FF0284C7</code></td>
+<td>自动循环或受控运行状态</td>
+</tr>
+<tr>
+<td>手动模式</td>
+<td>手动模式</td>
+<td><code class="notranslate">#FF162B38</code></td>
+<td><code class="notranslate">#FF22D3EE</code></td>
+<td><code class="notranslate">#FF0891B2</code></td>
+<td>处于手动点动/调试模式</td>
+</tr>
+<tr>
+<td>待机</td>
+<td>待机</td>
+<td><code class="notranslate">#FF242B37</code></td>
+<td><code class="notranslate">#FFCBD5E1</code></td>
+<td><code class="notranslate">#FF475569</code></td>
+<td>使能具备但未执行动作</td>
+</tr>
+<tr>
+<td>停止</td>
+<td>已停止</td>
+<td><code class="notranslate">#FF262930</code></td>
+<td><code class="notranslate">#FFE2E8F0</code></td>
+<td><code class="notranslate">#FF64748B</code></td>
+<td>安全停止完成状态</td>
+</tr>
+<tr>
+<td>警告 / 未保存</td>
+<td>警告</td>
+<td><code class="notranslate">#FF33270A</code></td>
+<td><code class="notranslate">#FFFACC15</code></td>
+<td><code class="notranslate">#FFEAB308</code></td>
+<td>预警提示、参数修改未保存</td>
+</tr>
+<tr>
+<td>一般报警 / 故障</td>
+<td>故障报警</td>
+<td><code class="notranslate">#FF381618</code></td>
+<td><code class="notranslate">#FFF87171</code></td>
+<td><code class="notranslate">#FFEF4444</code></td>
+<td>需关注或停机排查的异常/故障</td>
+</tr>
+<tr>
+<td>紧急停止</td>
+<td>紧急停止</td>
+<td><code class="notranslate">#FF450A0A</code></td>
+<td><code class="notranslate">#FFFCA5A5</code></td>
+<td><code class="notranslate">#FFDC2626</code></td>
+<td>仅显示硬件急停回路状态，严禁软件冒充安全急停</td>
+</tr>
+<tr>
+<td>通信中断</td>
+<td>通信异常</td>
+<td><code class="notranslate">#FF35192B</code></td>
+<td><code class="notranslate">#FFF472B6</code></td>
+<td><code class="notranslate">#FFDB2777</code></td>
+<td>PLC/总线/IO 通信超时或断开</td>
+</tr>
+<tr>
+<td>操作成功</td>
+<td>已保存/成功</td>
+<td><code class="notranslate">#FF132A22</code></td>
+<td><code class="notranslate">#FF4ADE80</code></td>
+<td><code class="notranslate">#FF22C55E</code></td>
+<td>参数写入/保存确认反馈</td>
+</tr>
+<tr>
+<td>操作失败</td>
+<td>操作失败</td>
+<td><code class="notranslate">#FF381618</code></td>
+<td><code class="notranslate">#FFF87171</code></td>
+<td><code class="notranslate">#FFEF4444</code></td>
+<td>下发超时、条件不满足或拒绝</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2>4. 字体、字号与对齐规范</h2>
+<ul>
+<li>
+<p><strong>字体策略</strong>：优先采用工业 HMI 内置清晰无衬线黑体（如 <code class="notranslate">Noto Sans SC</code> / 思源黑体）搭配等宽数字（如 <code class="notranslate">DIN</code> / <code class="notranslate">Roboto Mono</code> / <code class="notranslate">Consolas</code>），保证数字变化不跳动；缺字回退系统默认无衬线黑体。</p>
+</li>
+<li>
+<p><strong>层级规则</strong>：实时数值突出（大字号、Bold/Semibold、高对比色），单位弱化（小一级字号、Medium、<code class="notranslate">#FF94A3B8</code>），保持固定间距。</p>
+</li>
+</ul>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>文字类别</th>
+<th>字号</th>
+<th>字重</th>
+<th>默认颜色 ARGB</th>
+<th>对齐方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>页面主标题</td>
+<td>24px</td>
+<td>Bold (700)</td>
+<td><code class="notranslate">#FFF8FAFC</code></td>
+<td>左对齐</td>
+</tr>
+<tr>
+<td>模块标题 / 卡片标题</td>
+<td>18px</td>
+<td>Semibold (600)</td>
+<td><code class="notranslate">#FFE2E8F0</code></td>
+<td>左对齐（徽标可居中）</td>
+</tr>
+<tr>
+<td>核心实时数值</td>
+<td>36px</td>
+<td>Bold (700)</td>
+<td><code class="notranslate">#FFF8FAFC</code></td>
+<td>右对齐或居中（等宽）</td>
+</tr>
+<tr>
+<td>次级实时数值 / 卡片数值</td>
+<td>24px</td>
+<td>Semibold (600)</td>
+<td><code class="notranslate">#FFF8FAFC</code></td>
+<td>右对齐或居中（等宽）</td>
+</tr>
+<tr>
+<td>数值单位</td>
+<td>16px</td>
+<td>Medium (500)</td>
+<td><code class="notranslate">#FF94A3B8</code></td>
+<td>左对齐（基线/底部对齐）</td>
+</tr>
+<tr>
+<td>参数名称 / 表单标签</td>
+<td>16px</td>
+<td>Medium (500)</td>
+<td><code class="notranslate">#FFCBD5E1</code></td>
+<td>左对齐</td>
+</tr>
+<tr>
+<td>输入框 / 下拉框文本</td>
+<td>18px</td>
+<td>Medium (500)</td>
+<td><code class="notranslate">#FFF8FAFC</code></td>
+<td>右对齐（数值）/ 左对齐（文本）</td>
+</tr>
+<tr>
+<td>按钮文字</td>
+<td>18px</td>
+<td>Semibold (600)</td>
+<td><code class="notranslate">#FFF8FAFC</code>（或按状态）</td>
+<td>居中对齐</td>
+</tr>
+<tr>
+<td>导航标签</td>
+<td>18px</td>
+<td>Semibold (600)</td>
+<td><code class="notranslate">#FFCBD5E1</code>（选中 <code class="notranslate">#FFF8FAFC</code>）</td>
+<td>居中对齐</td>
+</tr>
+<tr>
+<td>状态徽标 / 指示文字</td>
+<td>16px</td>
+<td>Bold (700)</td>
+<td>按状态前景色</td>
+<td>居中对齐</td>
+</tr>
+<tr>
+<td>报警内容 / 提示信息</td>
+<td>16px</td>
+<td>Medium (500)</td>
+<td>按等级/提示色</td>
+<td>左对齐</td>
+</tr>
+<tr>
+<td>表格表头</td>
+<td>16px</td>
+<td>Semibold (600)</td>
+<td><code class="notranslate">#FF94A3B8</code></td>
+<td>左对齐（状态/操作居中）</td>
+</tr>
+<tr>
+<td>表格内容 / 状态栏文字</td>
+<td>16px</td>
+<td>Regular (400)</td>
+<td><code class="notranslate">#FFCBD5E1</code> 或 <code class="notranslate">#FF94A3B8</code></td>
+<td>左对齐（数值右对齐）</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2>5. 通用控件视觉规范</h2>
+<ul>
+<li>
+<p><strong>尺寸底线</strong>：最小触控高 52px；常规按钮高 64px；重点/安全按钮高 72px。</p>
+</li>
+<li>
+<p><strong>边框与圆角</strong>：常规边框 2px；高危/急停边框 3px；卡片圆角 12px；普通控件圆角 8px；指示灯 16×16px 或 999px 胶囊。</p>
+</li>
+</ul>
+<h3>5.1 基础数据与容器控件</h3>
+<ul>
+<li>
+<p><strong>实时数值 + 单位组合</strong>：宽自适应 / 高 56px / 无圆角无边框 / 数值 36px Bold <code class="notranslate">#FFF8FAFC</code> + 间距 8px + 单位 16px <code class="notranslate">#FF94A3B8</code>（通信异常显示 <code class="notranslate">--</code>）。</p>
+</li>
+<li>
+<p><strong>只读数据框</strong>：宽自适应 / 高 52px / 圆角 8px / 边框 2px <code class="notranslate">#FF334155</code> / 默认 <code class="notranslate">#FF10151D</code> 底、字 <code class="notranslate">#FFE2E8F0</code>（锁定/不可用由控件禁用机制处理）。</p>
+</li>
+<li>
+<p><strong>数值/文本输入框</strong>：宽 220px / 高 56px / 圆角 8px / 边框 2px <code class="notranslate">#FF334155</code> / 默认 <code class="notranslate">#FF10151D</code> 底、字 <code class="notranslate">#FFF8FAFC</code>（聚焦 <code class="notranslate">#FF38BDF8</code>，未保存 <code class="notranslate">#FFFACC15</code>）。</p>
+</li>
+<li>
+<p><strong>功能卡片（容器）</strong>：宽自适应 / 内边距 20px / 圆角 12px / 边框 2px <code class="notranslate">#FF263244</code> / 背景 <code class="notranslate">#FF1E2736</code>（选中解锁 <code class="notranslate">#FF38BDF8</code>，报警优先 <code class="notranslate">#FFEF4444</code> 或 <code class="notranslate">#FFEAB308</code>）。</p>
+</li>
+<li>
+<p><strong>表格</strong>：宽自适应 / 行高 56px / 圆角 8px / 边框 2px <code class="notranslate">#FF263244</code> / 表头 <code class="notranslate">#FF18202C</code>，偶数行 <code class="notranslate">#FF1E2736</code>，奇数行 <code class="notranslate">#FF192230</code>（选中行 <code class="notranslate">#FF1E3A5F</code> / 框 <code class="notranslate">#FF38BDF8</code>）。</p>
+</li>
+<li>
+<p><strong>状态指示灯 / 标签</strong>：灯 16×16px / 标签高 40px / 圆角 999px / 边框 2px（按 3.4 节渲染图标+文字）。</p>
+</li>
+<li>
+<p><strong>报警框 / 确认弹窗</strong>：框高 64px / 弹窗 680×400px / 圆角 12px / 边框 2px <code class="notranslate">#FFEF4444</code> / 报警框 <code class="notranslate">#FF381618</code> 字 <code class="notranslate">#FFF87171</code>，弹窗 <code class="notranslate">#FF222D3F</code>。</p>
+</li>
+</ul>
+<h3>5.2 卡片“选中解锁”门禁规范</h3>
+<ul>
+<li>
+<p><strong>未选中态（锁定 / 只读）</strong>：标题栏 <code class="notranslate">#FF273244</code> 底 / <code class="notranslate">#FF334155</code> 框 / <code class="notranslate">#FFCBD5E1</code> 字（可带锁定图标）；卡片外框 2px <code class="notranslate">#FF263244</code>；只读显示标签 <code class="notranslate">#FF94A3B8</code>、数值 <code class="notranslate">#FFCBD5E1</code>；内部按钮交由 FStudio 3 禁用属性控制点击。</p>
+</li>
+<li>
+<p><strong>已选中态（解锁 / 可操作）</strong>：标题栏 <code class="notranslate">#FF2563EB</code>（或手动态 <code class="notranslate">#FF0891B2</code>）底 / <code class="notranslate">#FF38BDF8</code> 框 / <code class="notranslate">#FFF8FAFC</code> 字；卡片外框 2px <code class="notranslate">#FF38BDF8</code>（报警时优先保留 <code class="notranslate">#FFEF4444</code>）；内部控件恢复正常读写与操控。</p>
+</li>
+<li>
+<p><strong>门禁约束</strong>：同屏建议单卡互斥选中；切卡前若存在未保存修改或活动点动，先释放或拦截。标题选中仅代表界面操作焦点，不代表已使能或抱闸已打开。</p>
+</li>
+</ul>
+<h2>6. 标准按钮分类、逻辑与配色字典（双态 / #FFRRGGBB）</h2>
+<p>统一为 6 类标准按钮，<strong>仅保留“默认”与“激活/锁存”两种状态</strong>；列顺序为：<strong>默认（背景/边框/字）</strong> | <strong>激活/锁存（背景/边框/字）</strong>。禁用态直接使用 FStudio 3 自带控件禁用属性，不单独列色。</p>
+<ol>
+<li>
+<p><strong>选中按钮</strong>（卡片标题门禁、轴/对象焦点切换；单卡互斥，切走拦截修改或释放点动）</p>
+<ul>
+<li>
+<p>默认：<code class="notranslate">#FF273244</code> / <code class="notranslate">#FF334155</code> / <code class="notranslate">#FFCBD5E1</code></p>
+</li>
+<li>
+<p>激活/锁存：<code class="notranslate">#FF2563EB</code> / <code class="notranslate">#FF38BDF8</code> / <code class="notranslate">#FFF8FAFC</code></p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>页面切换按钮</strong>（公共导航页签；统一画面索引，联锁受限时由 FStudio 3 禁用，切页前释放点动）</p>
+<ul>
+<li>
+<p>默认：<code class="notranslate">#FF273244</code> / <code class="notranslate">#FF334155</code> / <code class="notranslate">#FFCBD5E1</code>（抬高背景色，避免与公共栏底色 <code class="notranslate">#FF18202C</code> 融合）</p>
+</li>
+<li>
+<p>激活/锁存：<code class="notranslate">#FF2563EB</code> / <code class="notranslate">#FF38BDF8</code> / <code class="notranslate">#FFF8FAFC</code></p>
+</li>
+<li>
+<p>特殊提示态（仅“报警画面”在未选中且存在未确认报警时叠加）：<code class="notranslate">#FF381618</code> / <code class="notranslate">#FFEF4444</code> / <code class="notranslate">#FFF87171</code></p>
+</li>
+<li>
+<p>布局补充：相邻页签按钮之间建议保留 <strong>8～16px</strong> 间距，便于电阻屏盲点与分段识别。</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>状态切换按钮</strong>（使能、手动/自动、抱闸开闭、模式切换；请求与实际状态分离，以 PLC 反馈锁存）</p>
+<ul>
+<li>
+<p>默认：<code class="notranslate">#FF273244</code> / <code class="notranslate">#FF334155</code> / <code class="notranslate">#FFCBD5E1</code></p>
+</li>
+<li>
+<p>激活/锁存：<code class="notranslate">#FF132A22</code> / <code class="notranslate">#FF16A34A</code> / <code class="notranslate">#FF4ADE80</code></p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>点动按钮</strong>（正/反转、外/内点动、加减速步进；按下触发/释放停止，同轴正反互斥）</p>
+<ul>
+<li>
+<p>默认：<code class="notranslate">#FF162B38</code> / <code class="notranslate">#FF0891B2</code> / <code class="notranslate">#FF22D3EE</code></p>
+</li>
+<li>
+<p>激活/锁存：<code class="notranslate">#FF0E7490</code> / <code class="notranslate">#FF22D3EE</code> / <code class="notranslate">#FFF8FAFC</code></p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>复位按钮</strong>（故障复位、报警确认、位置归零、回零/零点确认；脉冲/确认触发，结合 PLC 复位条件）</p>
+<ul>
+<li>
+<p>默认：<code class="notranslate">#FF273244</code> / <code class="notranslate">#FF334155</code> / <code class="notranslate">#FFE2E8F0</code></p>
+</li>
+<li>
+<p>激活/锁存：<code class="notranslate">#FF381618</code> / <code class="notranslate">#FFEF4444</code> / <code class="notranslate">#FFF87171</code></p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>重要按钮</strong>（保存参数、恢复默认、启动循环、暂停/停止；强防误触间距 24px、权限校验、二次确认）</p>
+<ul>
+<li>
+<p>默认：<code class="notranslate">#FF2563EB</code> / <code class="notranslate">#FF38BDF8</code> / <code class="notranslate">#FFF8FAFC</code></p>
+</li>
+<li>
+<p>激活/锁存：<code class="notranslate">#FF33270A</code> / <code class="notranslate">#FFEAB308</code> / <code class="notranslate">#FFFACC15</code></p>
+</li>
+</ul>
+</li>
+</ol>
+<h2>7. 间距基准、PLC 绑定与安全底线</h2>
+<ul>
+<li>
+<p><strong>间距与栏高基准</strong>：画布安全边距 24px；模块间距 20px；卡片间距 16px；卡片/模块内边距 20px；导航页签间距 8～16px；重要/高风险按钮最小间距 24px；顶栏建议 84px，底栏建议 72px（主导航底栏建议 84px）。</p>
+</li>
+<li>
+<p><strong>三类变量绑定</strong>：触发/请求位（边沿消费并清零）、真实状态反馈位（驱动双态显示，禁止直接用按下位作灯显）、允许操作/联锁位（驱动 FStudio 3 禁用状态）；复用时先做 1 套双态母版验收。</p>
+</li>
+<li>
+<p><strong>安全底线</strong>：</p>
+<ol>
+<li>
+<p>状态与请求分离：点击仅提示“请求已下发”，最终以 PLC 反馈为准。</p>
+</li>
+<li>
+<p>防误触与二次确认：高风险/不可逆操作弹 680×400px 确认窗，确认与取消间距 ≥24px。</p>
+</li>
+<li>
+<p>硬件急停边界：软件仅显示硬件急停回路（E-Stop）状态，严禁替代物理急停。</p>
+</li>
+</ol>
+</li>
+</ul>
+<h2>8. 多分辨率适配与验收清单</h2>
+<ul>
+<li>
+<p><strong>适配规则</strong>（禁止整体等比硬缩，通过调边距、栏高、模块重排与精简次要信息适配）：</p>
+<ul>
+<li>
+<p><code class="notranslate">1920×1080</code>（16:9）：顶栏 84px / 底栏 72px（主导航底栏 84px），边距 24px，模块间距 20px；按钮高 64～72px，大数值 36px，正文/单位 16px。</p>
+</li>
+<li>
+<p><code class="notranslate">1280×800</code>（16:10）：顶栏 72px / 底栏 64px，边距 16px，模块间距 16px；按钮高 ≥56px，大数值 28～32px，正文/单位 15～16px。</p>
+</li>
+<li>
+<p><code class="notranslate">1024×600</code>（16:9）：顶栏 64px / 底栏 56px，边距 12px，模块间距 12px；按钮高 ≥52～56px，间距 ≥12px，大数值 24～28px，常规文字 ≥14px。</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>验收核对</strong>：ARGB/HEX 一致、字号与对比度达标、按钮双态齐全（禁用由 FStudio 3 自带接管）、导航页签与栏底有明显区分、同类控件同色、变量无重名与冲突；发现问题记录：<strong>问题 / 影响 / 涉及页面或控件 / 修改方案</strong>。</p>
+</li>
+</ul></div>
+<div style="font-size:small;margin-top:8px;float:right;"></div>
+
+<button class="btn btn-block" type="button" onclick="openComments()" id="cmButton">评论</button>
+<div class="comments" id="comments"></div>
+
+</div>
+    <div id="footer"><div id="footer1">Copyright © <span id="copyrightYear"></span> <a href="https://liyue260.github.io/blog">Ivy鱼的博客</a></div>
+<div id="footer2">
+    <span id="runday"></span><span>Powered by <a href="https://meekdai.com/Gmeek.html" target="_blank">Gmeek</a></span>
+</div>
+
+<script>
+var now=new Date();
+document.getElementById("copyrightYear").innerHTML=now.getFullYear();
+
+if("09/26/2024"!=""){
+    var startSite=new Date("09/26/2024");
+    var diff=now.getTime()-startSite.getTime();
+    var diffDay=Math.floor(diff/(1000*60*60*24));
+    document.getElementById("runday").innerHTML="网站运行 "+diffDay+" 天"+" • ";
+}
+</script></div>
+</body>
+<script>
+var IconList={'sun': 'M8 10.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 12a4 4 0 100-8 4 4 0 000 8zM8 0a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0V.75A.75.75 0 018 0zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 018 13zM2.343 2.343a.75.75 0 011.061 0l1.06 1.061a.75.75 0 01-1.06 1.06l-1.06-1.06a.75.75 0 010-1.06zm9.193 9.193a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.061l-1.061-1.06a.75.75 0 010-1.061zM16 8a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0116 8zM3 8a.75.75 0 01-.75.75H.75a.75.75 0 010-1.5h1.5A.75.75 0 013 8zm10.657-5.657a.75.75 0 010 1.061l-1.061 1.06a.75.75 0 11-1.06-1.06l1.06-1.06a.75.75 0 011.06 0zm-9.193 9.193a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 11-1.061-1.06l1.06-1.061a.75.75 0 011.061 0z', 'moon': 'M9.598 1.591a.75.75 0 01.785-.175 7 7 0 11-8.967 8.967.75.75 0 01.961-.96 5.5 5.5 0 007.046-7.046.75.75 0 01.175-.786zm1.616 1.945a7 7 0 01-7.678 7.678 5.5 5.5 0 107.678-7.678z', 'sync': 'M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z', 'home': 'M6.906.664a1.749 1.749 0 0 1 2.187 0l5.25 4.2c.415.332.657.835.657 1.367v7.019A1.75 1.75 0 0 1 13.25 15h-3.5a.75.75 0 0 1-.75-.75V9H7v5.25a.75.75 0 0 1-.75.75h-3.5A1.75 1.75 0 0 1 1 13.25V6.23c0-.531.242-1.034.657-1.366l5.25-4.2Zm1.25 1.171a.25.25 0 0 0-.312 0l-5.25 4.2a.25.25 0 0 0-.094.196v7.019c0 .138.112.25.25.25H5.5V8.25a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 .75.75v5.25h2.75a.25.25 0 0 0 .25-.25V6.23a.25.25 0 0 0-.094-.195Z', 'github': 'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'};
+var utterancesLoad=0;
+
+let themeSettings={
+    "dark": ["dark","moon","#00f0ff","dark-blue"],
+    "light": ["light","sun","#ff5000","github-light"],
+    "auto": ["auto","sync","","preferred-color-scheme"]
+};
+function changeTheme(mode, icon, color, utheme){
+    document.documentElement.setAttribute("data-color-mode",mode);
+    document.getElementById("themeSwitch").setAttribute("d",value=IconList[icon]);
+    document.getElementById("themeSwitch").parentNode.style.color=color;
+    if(utterancesLoad==1){utterancesTheme(utheme);}
+}
+function modeSwitch(){
+    let currentMode=document.documentElement.getAttribute('data-color-mode');
+    let newMode = currentMode === "light" ? "dark" : currentMode === "dark" ? "auto" : "light";
+    localStorage.setItem("meek_theme", newMode);
+    if(themeSettings[newMode]){
+        changeTheme(...themeSettings[newMode]);
+    }
+}
+function utterancesTheme(theme){
+    const message={type:'set-theme',theme: theme};
+    const iframe=document.getElementsByClassName('utterances-frame')[0];
+    iframe.contentWindow.postMessage(message,'https://utteranc.es');
+}
+if(themeSettings[theme]){changeTheme(...themeSettings[theme]);}
+console.log("\n %c Gmeek last https://github.com/Meekdai/Gmeek \n","padding:5px 0;background:#02d81d;color:#fff");
+</script>
+
+<script>
+document.getElementById("pathHome").setAttribute("d",IconList["home"]);
+document.getElementById("pathIssue").setAttribute("d",IconList["github"]);
+
+
+
+function openComments(){
+    cm=document.getElementById("comments");
+    cmButton=document.getElementById("cmButton");
+    cmButton.disabled=true;
+    cmButton.innerHTML="loading";
+    span=document.createElement("span");
+    span.setAttribute("class","AnimatedEllipsis");
+    cmButton.appendChild(span);
+
+    script=document.createElement("script");
+    script.setAttribute("src","https://utteranc.es/client.js");
+    script.setAttribute("repo","liyue260/blog");
+    script.setAttribute("issue-term","title");
+    
+    if(localStorage.getItem("meek_theme")=="dark"){script.setAttribute("theme","dark-blue");}
+    else if(localStorage.getItem("meek_theme")=="light") {script.setAttribute("theme","github-light");}
+    else{script.setAttribute("theme","preferred-color-scheme");}
+    
+    script.setAttribute("crossorigin","anonymous");
+    script.setAttribute("async","");
+    cm.appendChild(script);
+
+    int=self.setInterval("iFrameLoading()",200);
+}
+
+function iFrameLoading(){
+    var utterances=document.getElementsByClassName('utterances');
+    if(utterances.length==1){
+        if(utterances[0].style.height!=""){
+            utterancesLoad=1;
+            int=window.clearInterval(int);
+            document.getElementById("cmButton").style.display="none";
+            console.log("utterances Load OK");
+        }
+    }
+}
+
+
+
+</script>
+<script src='https://blog.meekdai.com/Gmeek/plugins/lightbox.js'></script>
+
+</html>

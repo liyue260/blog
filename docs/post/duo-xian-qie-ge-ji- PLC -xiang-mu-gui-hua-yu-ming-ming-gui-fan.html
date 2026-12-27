@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html data-color-mode="light" data-dark-theme="dark" data-light-theme="light" lang="zh-CN">
+<head>
+    <meta content="text/html; charset=utf-8" http-equiv="content-type" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link href='https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/Primer/21.0.7/primer.css' rel='stylesheet' />
+    <script src='https://blog.meekdai.com/Gmeek/plugins/GmeekBSZ.js'></script>
+    <link rel="icon" href="https://github.com/liyue260/blog/raw/main/img/favicon.svg"><script>
+        let theme = localStorage.getItem("meek_theme") || "light";
+        document.documentElement.setAttribute("data-color-mode", theme);
+    </script>
+<meta name="description" content="本文整理多线切割机的软件结构、命名约定与开发步骤，供项目规划和实现时参考。">
+<meta property="og:title" content="多线切割机 PLC 项目规划与命名规范">
+<meta property="og:description" content="本文整理多线切割机的软件结构、命名约定与开发步骤，供项目规划和实现时参考。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://liyue260.github.io/blog/post/duo-xian-qie-ge-ji-%20PLC%20-xiang-mu-gui-hua-yu-ming-ming-gui-fan.html">
+<meta property="og:image" content="https://github.com/liyue260/blog/raw/main/img/avatar.svg">
+<title>多线切割机 PLC 项目规划与命名规范</title>
+
+
+
+</head>
+<style>
+body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;padding: 45px;font-size: 16px;font-family: sans-serif;line-height: 1.25;}
+#header{display:flex;padding-bottom:8px;border-bottom: 1px solid var(--borderColor-muted, var(--color-border-muted));margin-bottom: 16px;}
+#footer {margin-top:64px; text-align: center;font-size: small;}
+
+</style>
+
+<style>
+.postTitle{margin: auto 0;font-size:40px;font-weight:bold;}
+.title-right{display:flex;margin:auto 0 0 auto;}
+.title-right .circle{padding: 14px 16px;margin-right:8px;}
+#postBody{border-bottom: 1px solid var(--color-border-default);padding-bottom:36px;}
+#postBody hr{height:2px;}
+#cmButton{height:48px;margin-top:48px;}
+#comments{margin-top:64px;}
+.g-emoji{font-size:24px;}
+@media (max-width: 600px) {
+    body {padding: 8px;}
+    .postTitle{font-size:24px;}
+}
+
+</style>
+
+
+
+
+<body>
+    <div id="header">
+<h1 class="postTitle">多线切割机 PLC 项目规划与命名规范</h1>
+<div class="title-right">
+    <a href="https://liyue260.github.io/blog" id="buttonHome" class="btn btn-invisible circle" title="首页">
+        <svg class="octicon" width="16" height="16">
+            <path id="pathHome" fill-rule="evenodd"></path>
+        </svg>
+    </a>
+    
+    <a href="https://github.com/liyue260/blog/issues/14" target="_blank" class="btn btn-invisible circle" title="Issue">
+        <svg class="octicon" width="16" height="16">
+            <path id="pathIssue" fill-rule="evenodd"></path>
+        </svg>
+    </a>
+    
+
+    <a class="btn btn-invisible circle" onclick="modeSwitch();" title="切换主题">
+        <svg class="octicon" width="16" height="16" >
+            <path id="themeSwitch" fill-rule="evenodd"></path>
+        </svg>
+    </a>
+
+</div>
+</div>
+    <div id="content">
+<div class="markdown-body" id="postBody"><p>本文整理多线切割机的软件结构、命名约定与开发步骤，供项目规划和实现时参考。</p>
+<h2>1. 项目范围</h2>
+<ul>
+<li>采用面向对象的结构，明确单轴、工艺单元和整机的职责。</li>
+<li>设备包含 4 个主轴，以及各 2 个线轮、排线轴、摆杆和进给轴。</li>
+<li>排线需考虑纠偏与限位。</li>
+<li>支持图形化模拟，便于开发阶段观察状态。</li>
+</ul>
+<h2>2. 变量与类型命名</h2>
+<p>区分全局变量、局部变量和结构体成员。数据类型、程序组织单元与全局变量表名使用 PascalCase，局部变量和成员使用 camelCase，保留类型前缀。</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>类别</th>
+<th>前缀</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>结构体</td>
+<td>ST_</td>
+<td><code class="notranslate">ST_AxisHardware</code></td>
+</tr>
+<tr>
+<td>枚举</td>
+<td>E_</td>
+<td><code class="notranslate">E_SystemState</code></td>
+</tr>
+<tr>
+<td>功能块</td>
+<td>FB_</td>
+<td><code class="notranslate">FB_TensionControl</code></td>
+</tr>
+<tr>
+<td>函数</td>
+<td>FC_</td>
+<td><code class="notranslate">FC_DiameterCalc</code></td>
+</tr>
+<tr>
+<td>程序</td>
+<td>PRG_</td>
+<td><code class="notranslate">PRG_AutoCutting</code></td>
+</tr>
+<tr>
+<td>布尔量</td>
+<td>b</td>
+<td><code class="notranslate">bPowerOn</code></td>
+</tr>
+<tr>
+<td>整数或数量</td>
+<td>i / n</td>
+<td><code class="notranslate">iStepNo</code>、<code class="notranslate">nAxisCount</code></td>
+</tr>
+<tr>
+<td>实数</td>
+<td>r</td>
+<td><code class="notranslate">rTargetVelocity</code></td>
+</tr>
+<tr>
+<td>结构体实例</td>
+<td>st</td>
+<td><code class="notranslate">stSpindle1</code></td>
+</tr>
+<tr>
+<td>数组</td>
+<td>a</td>
+<td><code class="notranslate">aAxisCmd</code></td>
+</tr>
+<tr>
+<td>指针</td>
+<td>p</td>
+<td><code class="notranslate">pAxisCmd</code></td>
+</tr>
+<tr>
+<td>全局变量</td>
+<td>g + 类型前缀</td>
+<td><code class="notranslate">gb_IsAllOnLine</code></td>
+</tr>
+<tr>
+<td>常量</td>
+<td>c</td>
+<td><code class="notranslate">gc_AxisNum</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>避免全小写连拼或全大写。全局变量表采用限定访问，按需为长表名设置别名，例如 <code class="notranslate">GVL_Hardware</code> 使用 <code class="notranslate">Hw</code>，<code class="notranslate">GVL_Status</code> 使用 <code class="notranslate">Sts</code>，<code class="notranslate">GVL_System</code> 使用 <code class="notranslate">Sys</code>。</p>
+<h2>3. 全局变量表划分</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>变量表</th>
+<th>职责</th>
+<th>内容示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GVL_Hardware</td>
+<td>底层硬件与轴映射</td>
+<td>轴实例、命令与状态结构体、总线在线状态、I/O 映射</td>
+</tr>
+<tr>
+<td>GVL_Param / GVL_Recipe</td>
+<td>工艺参数与配方</td>
+<td>线速、进给速度、目标张力、加减速时间、软限位</td>
+</tr>
+<tr>
+<td>GVL_Status</td>
+<td>运行反馈</td>
+<td>初始化完成、在线状态、实际线速与张力、报警汇总</td>
+</tr>
+<tr>
+<td>GVL_System</td>
+<td>整机总控</td>
+<td>主状态、初始化步序、模式及启停复位请求</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>工艺参数可按项目需要配置断电保持。命令与反馈分别管理，便于主流程判断和 HMI 绑定。</p>
+<h2>4. 对象分层</h2>
+<h3>基础层</h3>
+<p>单轴对象封装使能、停止、复位、运动执行与状态反馈。按职责划分主轴、线轮、排线、摆杆和进给对象。</p>
+<h3>工艺组合层</h3>
+<ul>
+<li><strong>收放线系统</strong>：<code class="notranslate">FB_WinderSystem</code> 将线轮、排线和摆杆组合管理，A、B 两侧分别实例化。内部协调线轮跟随、摆杆反馈调节、排线换向与纠偏。</li>
+<li><strong>主轴组</strong>：如需统一节拍和线速，可增加主轴组对象，协调四个主轴。</li>
+<li><strong>进给单元</strong>：按同步或分侧控制需求协调两个进给轴。</li>
+</ul>
+<h3>整机层</h3>
+<p>整机主控对象或主状态机管理待机、准备、运行、暂停、复位和报警等流程，向各工艺单元发出请求并汇总状态。</p>
+<h2>5. 开发步骤</h2>
+<ol>
+<li>搭建虚拟环境，使用 CODESYS Visualization 和 Python 脚本进行模拟，确认两者的数据交互。原规划优先考虑 Modbus TCP，变量规模扩大后评估 OPC UA。</li>
+<li>创建轴结构体，梳理 <code class="notranslate">ST_AxisCommand</code>、<code class="notranslate">ST_AxisStatus</code> 和 <code class="notranslate">ST_AxisHardware</code>，建立全局变量表。</li>
+<li>梳理主流程并建立状态机。</li>
+<li>创建触摸屏程序，绑定所需变量。</li>
+<li>分模块实现功能，结合图形化模拟检查各模块的状态与协同关系。</li>
+</ol>
+<h2>6. 检查要点</h2>
+<ul>
+<li>各对象职责清晰，轴数量和命名与项目规划一致。</li>
+<li>排线纠偏与限位需求均已纳入设计。</li>
+<li>全局变量限定访问，命名避免冲突。</li>
+<li>HMI 展示实际反馈，操作请求与反馈分开处理。</li>
+</ul></div>
+<div style="font-size:small;margin-top:8px;float:right;"></div>
+
+<button class="btn btn-block" type="button" onclick="openComments()" id="cmButton">评论</button>
+<div class="comments" id="comments"></div>
+
+</div>
+    <div id="footer"><div id="footer1">Copyright © <span id="copyrightYear"></span> <a href="https://liyue260.github.io/blog">Ivy鱼的博客</a></div>
+<div id="footer2">
+    <span id="runday"></span><span>Powered by <a href="https://meekdai.com/Gmeek.html" target="_blank">Gmeek</a></span>
+</div>
+
+<script>
+var now=new Date();
+document.getElementById("copyrightYear").innerHTML=now.getFullYear();
+
+if("09/26/2024"!=""){
+    var startSite=new Date("09/26/2024");
+    var diff=now.getTime()-startSite.getTime();
+    var diffDay=Math.floor(diff/(1000*60*60*24));
+    document.getElementById("runday").innerHTML="网站运行 "+diffDay+" 天"+" • ";
+}
+</script></div>
+</body>
+<script>
+var IconList={'sun': 'M8 10.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 12a4 4 0 100-8 4 4 0 000 8zM8 0a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0V.75A.75.75 0 018 0zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 018 13zM2.343 2.343a.75.75 0 011.061 0l1.06 1.061a.75.75 0 01-1.06 1.06l-1.06-1.06a.75.75 0 010-1.06zm9.193 9.193a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.061l-1.061-1.06a.75.75 0 010-1.061zM16 8a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0116 8zM3 8a.75.75 0 01-.75.75H.75a.75.75 0 010-1.5h1.5A.75.75 0 013 8zm10.657-5.657a.75.75 0 010 1.061l-1.061 1.06a.75.75 0 11-1.06-1.06l1.06-1.06a.75.75 0 011.06 0zm-9.193 9.193a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 11-1.061-1.06l1.06-1.061a.75.75 0 011.061 0z', 'moon': 'M9.598 1.591a.75.75 0 01.785-.175 7 7 0 11-8.967 8.967.75.75 0 01.961-.96 5.5 5.5 0 007.046-7.046.75.75 0 01.175-.786zm1.616 1.945a7 7 0 01-7.678 7.678 5.5 5.5 0 107.678-7.678z', 'sync': 'M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z', 'home': 'M6.906.664a1.749 1.749 0 0 1 2.187 0l5.25 4.2c.415.332.657.835.657 1.367v7.019A1.75 1.75 0 0 1 13.25 15h-3.5a.75.75 0 0 1-.75-.75V9H7v5.25a.75.75 0 0 1-.75.75h-3.5A1.75 1.75 0 0 1 1 13.25V6.23c0-.531.242-1.034.657-1.366l5.25-4.2Zm1.25 1.171a.25.25 0 0 0-.312 0l-5.25 4.2a.25.25 0 0 0-.094.196v7.019c0 .138.112.25.25.25H5.5V8.25a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 .75.75v5.25h2.75a.25.25 0 0 0 .25-.25V6.23a.25.25 0 0 0-.094-.195Z', 'github': 'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'};
+var utterancesLoad=0;
+
+let themeSettings={
+    "dark": ["dark","moon","#00f0ff","dark-blue"],
+    "light": ["light","sun","#ff5000","github-light"],
+    "auto": ["auto","sync","","preferred-color-scheme"]
+};
+function changeTheme(mode, icon, color, utheme){
+    document.documentElement.setAttribute("data-color-mode",mode);
+    document.getElementById("themeSwitch").setAttribute("d",value=IconList[icon]);
+    document.getElementById("themeSwitch").parentNode.style.color=color;
+    if(utterancesLoad==1){utterancesTheme(utheme);}
+}
+function modeSwitch(){
+    let currentMode=document.documentElement.getAttribute('data-color-mode');
+    let newMode = currentMode === "light" ? "dark" : currentMode === "dark" ? "auto" : "light";
+    localStorage.setItem("meek_theme", newMode);
+    if(themeSettings[newMode]){
+        changeTheme(...themeSettings[newMode]);
+    }
+}
+function utterancesTheme(theme){
+    const message={type:'set-theme',theme: theme};
+    const iframe=document.getElementsByClassName('utterances-frame')[0];
+    iframe.contentWindow.postMessage(message,'https://utteranc.es');
+}
+if(themeSettings[theme]){changeTheme(...themeSettings[theme]);}
+console.log("\n %c Gmeek last https://github.com/Meekdai/Gmeek \n","padding:5px 0;background:#02d81d;color:#fff");
+</script>
+
+<script>
+document.getElementById("pathHome").setAttribute("d",IconList["home"]);
+document.getElementById("pathIssue").setAttribute("d",IconList["github"]);
+
+
+
+function openComments(){
+    cm=document.getElementById("comments");
+    cmButton=document.getElementById("cmButton");
+    cmButton.disabled=true;
+    cmButton.innerHTML="loading";
+    span=document.createElement("span");
+    span.setAttribute("class","AnimatedEllipsis");
+    cmButton.appendChild(span);
+
+    script=document.createElement("script");
+    script.setAttribute("src","https://utteranc.es/client.js");
+    script.setAttribute("repo","liyue260/blog");
+    script.setAttribute("issue-term","title");
+    
+    if(localStorage.getItem("meek_theme")=="dark"){script.setAttribute("theme","dark-blue");}
+    else if(localStorage.getItem("meek_theme")=="light") {script.setAttribute("theme","github-light");}
+    else{script.setAttribute("theme","preferred-color-scheme");}
+    
+    script.setAttribute("crossorigin","anonymous");
+    script.setAttribute("async","");
+    cm.appendChild(script);
+
+    int=self.setInterval("iFrameLoading()",200);
+}
+
+function iFrameLoading(){
+    var utterances=document.getElementsByClassName('utterances');
+    if(utterances.length==1){
+        if(utterances[0].style.height!=""){
+            utterancesLoad=1;
+            int=window.clearInterval(int);
+            document.getElementById("cmButton").style.display="none";
+            console.log("utterances Load OK");
+        }
+    }
+}
+
+
+
+</script>
+<script src='https://blog.meekdai.com/Gmeek/plugins/lightbox.js'></script>
+
+</html>
