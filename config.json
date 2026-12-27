@@ -6,6 +6,6 @@
     "startSite": "09/26/2024",
     "needComment": 1,
     "faviconUrl": "https://github.com/liyue260/blog/raw/main/img/favicon.svg",
-    "allHead": "<script src='https://blog.meekdai.com/Gmeek/plugins/GmeekBSZ.js'></script>\n<link rel=\"stylesheet\" href=\"/blog/assets/blog-theme.css\">\n<script defer src=\"/blog/assets/blog-theme.js\"></script>",
+    "allHead": "<script src='https://blog.meekdai.com/Gmeek/plugins/GmeekBSZ.js'></script>\n<link rel=\"stylesheet\" href=\"/blog/assets/blog-theme.css?v=399\">\n<script defer src=\"/blog/assets/blog-theme.js\"></script>",
     "script": "<script src='https://blog.meekdai.com/Gmeek/plugins/lightbox.js'></script>"
 }
