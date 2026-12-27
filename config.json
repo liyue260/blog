@@ -1,12 +1,11 @@
 {
-    "title":"Ivy鱼的博客",
-    "subTitle":"我休息够了",
-    "avatarUrl":"https://github.com/liyue260/blog/raw/main/img/avatar.svg",
-    "GMEEK_VERSION":"last",
-    "startSite":"09/26/2024",
-    "needComment":1,
-    "faviconUrl":"https://github.com/liyue260/blog/raw/main/img/favicon.svg",                
-    "allHead":"<script src='https://blog.meekdai.com/Gmeek/plugins/GmeekBSZ.js'></script>",
-    "script":"<script src='https://blog.meekdai.com/Gmeek/plugins/lightbox.js'></script>"
-
+    "title": "Ivy鱼的博客",
+    "subTitle": "此博客由我在 ChatGPT 的帮助下发布，记录技术笔记与工作心得。",
+    "avatarUrl": "https://github.com/liyue260/blog/raw/main/img/avatar.svg",
+    "GMEEK_VERSION": "last",
+    "startSite": "09/26/2024",
+    "needComment": 1,
+    "faviconUrl": "https://github.com/liyue260/blog/raw/main/img/favicon.svg",
+    "allHead": "<script src='https://blog.meekdai.com/Gmeek/plugins/GmeekBSZ.js'></script>\n<link rel=\"stylesheet\" href=\"/blog/assets/blog-theme.css\">\n<script defer src=\"/blog/assets/blog-theme.js\"></script>",
+    "script": "<script src='https://blog.meekdai.com/Gmeek/plugins/lightbox.js'></script>"
 }
