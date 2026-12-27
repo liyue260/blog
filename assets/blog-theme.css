@@ -151,3 +151,13 @@ html[data-color-mode] .form-control, html[data-color-mode] .btn-block {
   .LabelTime { display: none; }
   .listLabels { flex-shrink: 0; }
 }
+
+/* Keep the transparent avatar legible in both color modes. */
+#avatarImg {
+  background: #22243a;
+  border: 1px solid #64748b;
+  border-radius: 50%;
+  padding: 4px;
+  box-sizing: border-box;
+  object-fit: contain;
+}
